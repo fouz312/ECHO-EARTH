@@ -1,0 +1,40 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Download Godot and export templates
+        run: |
+          BASE=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          curl -fL -o godot.zip $BASE/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          curl -fL -o templates.tpz $BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          unzip -q godot.zip -d $HOME/godot
+          mv $HOME/godot/Godot_v* $HOME/godot/godot
+          TEMPLATES=$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p $TEMPLATES
+          unzip -q -j templates.tpz templates/windows_release_x86_64.exe templates/version.txt -d $TEMPLATES
+          rm godot.zip templates.tpz
+
+      - name: Export the game
+        run: |
+          mkdir -p build/windows
+          $HOME/godot/godot --headless --path . --import
+          $HOME/godot/godot --headless --path . --export-release "Windows" build/windows/EchoEarth.exe
+          test -s build/windows/EchoEarth.exe
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: echo-earth-windows
+          path: build/windows/
+          if-no-files-found: error
