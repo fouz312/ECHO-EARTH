@@ -13,16 +13,21 @@ var _rig: CameraRig
 var _model: Node3D
 var _touch: TouchControls
 var _start: Vector3
+var _save_timer := 0.0
 
 
 func _ready() -> void:
 	_start = position
-	_add_keys()
 	_build_body()
 
 	_rig = CameraRig.new()
 	add_child(_rig)
 	_rig.ignore_body(self)
+
+	var data := SaveManager.load_game()
+	if not data.is_empty():
+		position = Vector3(data.x, data.y, data.z)
+		_rig.rotation.y = data.yaw
 
 	if DisplayServer.is_touchscreen_available():
 		var layer := CanvasLayer.new()
@@ -63,6 +68,11 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
+	# Autosave every 5 seconds while standing safely on something.
+	_save_timer += delta
+	if _save_timer > 5.0 and is_on_floor():
+		save_now()
+
 	if direction.length() > 0.1:
 		var facing := atan2(-direction.x, -direction.z)
 		_model.rotation.y = lerp_angle(_model.rotation.y, facing, 12.0 * delta)
@@ -74,31 +84,24 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("pause"):
 		_open_menu()
 
 
+func save_now() -> void:
+	_save_timer = 0.0
+	SaveManager.save_game(position, _rig.rotation.y)
+
+
+func _notification(what: int) -> void:
+	# Save when the app is closed, backed out of or sent to the background.
+	if _rig and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_WM_GO_BACK_REQUEST]:
+		save_now()
+
+
 func _open_menu() -> void:
+	save_now()
 	get_tree().change_scene_to_file.call_deferred("res://scenes/main_menu.tscn")
-
-
-func _add_keys() -> void:
-	var keys := {
-		"move_forward": [KEY_W, KEY_UP],
-		"move_back": [KEY_S, KEY_DOWN],
-		"move_left": [KEY_A, KEY_LEFT],
-		"move_right": [KEY_D, KEY_RIGHT],
-		"jump": [KEY_SPACE],
-		"sprint": [KEY_SHIFT],
-	}
-	for action: String in keys:
-		if InputMap.has_action(action):
-			continue
-		InputMap.add_action(action)
-		for code: Key in keys[action]:
-			var key := InputEventKey.new()
-			key.physical_keycode = code
-			InputMap.action_add_event(action, key)
 
 
 func _build_body() -> void:
