@@ -14,6 +14,7 @@ boot_splash/bg_color=Color(0.02, 0.03, 0.06, 1)
 
 GameSettings="*res://scripts/systems/game_settings.gd"
 SaveManager="*res://scripts/systems/save_manager.gd"
+UiTheme="*res://scripts/ui/ui_theme.gd"
 
 [display]
 
