@@ -62,12 +62,13 @@ func _build_menu() -> void:
 	add_child(layer)
 
 	var box := VBoxContainer.new()
-	box.position = Vector2(64, 120)
+	box.position = Vector2(64, 70)
 	box.add_theme_constant_override("separation", 20)
 	layer.add_child(box)
 
 	box.add_child(_make_label("ECHO EARTH", 72))
 	box.add_child(_make_label("GALACTIC FRONTIER", 34))
+	box.add_child(_make_button("Explore", _on_explore_pressed))
 	box.add_child(_make_button("Story", _on_story_pressed))
 	box.add_child(_make_button("Quit", _on_quit_pressed))
 	_info = _make_label("", 24)
@@ -89,6 +90,10 @@ func _make_button(text: String, action: Callable) -> Button:
 	button.add_theme_font_size_override("font_size", 32)
 	button.pressed.connect(action)
 	return button
+
+
+func _on_explore_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/world/first_environment.tscn")
 
 
 func _on_story_pressed() -> void:
