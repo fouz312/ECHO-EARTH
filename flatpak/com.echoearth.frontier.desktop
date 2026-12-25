@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Echo Earth: Galactic Frontier
+Exec=echo-earth
+Icon=com.echoearth.frontier
+Categories=Game;
+Terminal=false
