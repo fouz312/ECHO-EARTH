@@ -1,0 +1,25 @@
+app-id: com.echoearth.frontier
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: echo-earth
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=all
+modules:
+  - name: echo-earth
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 echo-earth.x86_64 /app/bin/echo-earth
+      - install -Dm644 com.echoearth.frontier.desktop /app/share/applications/com.echoearth.frontier.desktop
+      - install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/com.echoearth.frontier.png
+    sources:
+      - type: file
+        path: ../build/linux/echo-earth.x86_64
+      - type: file
+        path: com.echoearth.frontier.desktop
+      - type: file
+        path: ../assets/branding/icon.png
