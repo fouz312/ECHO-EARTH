@@ -2,6 +2,7 @@ extends CharacterBody3D
 ## Walking, sprinting and jumping for keyboard and touch.
 
 const CameraRig := preload("res://scripts/player/camera_rig.gd")
+const PlayerModel := preload("res://scripts/player/player_model.gd")
 const TouchControls := preload("res://scripts/player/touch_controls.gd")
 
 const WALK_SPEED := 5.0
@@ -10,7 +11,7 @@ const JUMP_SPEED := 8.0
 const GRAVITY := 20.0
 
 var _rig: CameraRig
-var _model: Node3D
+var _model: PlayerModel
 var _touch: TouchControls
 var _start: Vector3
 var _save_timer := 0.0
@@ -67,6 +68,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_SPEED
 
 	move_and_slide()
+	_model.animate(delta, Vector2(velocity.x, velocity.z).length(), is_on_floor())
 
 	# Autosave every 5 seconds while standing safely on something.
 	_save_timer += delta
@@ -113,28 +115,5 @@ func _build_body() -> void:
 	collision.position.y = 0.9
 	add_child(collision)
 
-	_model = Node3D.new()
+	_model = PlayerModel.new()
 	add_child(_model)
-
-	var suit := CapsuleMesh.new()
-	suit.radius = 0.4
-	suit.height = 1.8
-	_add_part(suit, Color("e8743b"), Vector3(0, 0.9, 0))
-
-	var visor := BoxMesh.new()
-	visor.size = Vector3(0.45, 0.2, 0.2)
-	_add_part(visor, Color("6fe7ff"), Vector3(0, 1.45, -0.35))
-
-	var pack := BoxMesh.new()
-	pack.size = Vector3(0.5, 0.6, 0.25)
-	_add_part(pack, Color("39405a"), Vector3(0, 1.0, 0.45))
-
-
-func _add_part(mesh: PrimitiveMesh, color: Color, offset: Vector3) -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	mesh.material = material
-	var part := MeshInstance3D.new()
-	part.mesh = mesh
-	part.position = offset
-	_model.add_child(part)
