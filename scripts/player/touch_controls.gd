@@ -7,6 +7,8 @@ signal menu_pressed
 const STICK_RANGE := 100.0
 const LOOK_SPEED := 0.006
 const BUTTON_SIZE := 70.0
+const CYAN := Color("4de8ff")
+const PURPLE := Color("9b6bff")
 
 var move := Vector2.ZERO
 var sprinting := false
@@ -90,12 +92,18 @@ func _draw() -> void:
 	_draw_button(_sprint_center(), "RUN", sprinting)
 	_draw_button(_menu_center(), "MENU", false)
 	if _stick_finger != -1:
-		draw_circle(_stick_origin, STICK_RANGE, Color(1, 1, 1, 0.15))
-		draw_circle(_stick_origin + move * STICK_RANGE, 45.0, Color(1, 1, 1, 0.4))
+		_draw_ring(_stick_origin, STICK_RANGE, PURPLE, 0.25)
+		_draw_ring(_stick_origin + move * STICK_RANGE, 45.0, CYAN, 0.6)
+
+
+func _draw_ring(center: Vector2, radius: float, color: Color, fill: float) -> void:
+	draw_circle(center, radius, Color(0.03, 0.05, 0.14, fill))
+	draw_arc(center, radius + 4.0, 0.0, TAU, 48, Color(color, 0.25), 10.0, true)
+	draw_arc(center, radius, 0.0, TAU, 48, color, 3.0, true)
 
 
 func _draw_button(center: Vector2, text: String, active: bool) -> void:
-	draw_circle(center, BUTTON_SIZE, Color(1, 1, 1, 0.45 if active else 0.2))
+	_draw_ring(center, BUTTON_SIZE, PURPLE if active else CYAN, 0.8 if active else 0.45)
 	var font := get_theme_default_font()
 	draw_string(font, center + Vector2(-BUTTON_SIZE, 9), text,
-		HORIZONTAL_ALIGNMENT_CENTER, BUTTON_SIZE * 2.0, 26)
+		HORIZONTAL_ALIGNMENT_CENTER, BUTTON_SIZE * 2.0, 26, Color("d8f8ff"))
