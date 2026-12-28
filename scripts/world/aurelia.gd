@@ -94,15 +94,33 @@ func _build_forest() -> void:
 	trunk.material = _material(Color("2b2440"))
 	_add_copies(trunk, spots, 1.5)
 
-	# Two kinds of glowing tree top.
+	# Layered, faceted crowns: [offset, size] for each clump of leaves.
+	var clumps := [[Vector3(0, 3.4, 0), 1.3], [Vector3(0.9, 2.8, 0.3), 0.8],
+		[Vector3(-0.8, 3.0, -0.5), 0.85], [Vector3(0.1, 4.5, 0.1), 0.75]]
 	for kind in 2:
-		var top := SphereMesh.new()
-		top.radius = 1.4
-		top.height = 2.4 if kind == 0 else 4.0
-		top.radial_segments = 8
-		top.rings = 4
-		top.material = _material(Color("1f8f8a") if kind == 0 else Color("5b3fa8"), 0.5)
-		_add_copies(top, spots.slice(kind * 80, kind * 80 + 80), 3.6)
+		var shade := Color("1f8f8a") if kind == 0 else Color("5b3fa8")
+		for i in clumps.size():
+			var top := SphereMesh.new()
+			top.radius = clumps[i][1]
+			top.height = clumps[i][1] * 1.5
+			top.radial_segments = 7
+			top.rings = 4
+			top.material = _material(shade.lightened(i * 0.07), 0.35)
+			var moved: Array[Vector3] = []
+			for spot in spots.slice(kind * 80, kind * 80 + 80):
+				moved.append(spot + clumps[i][0])
+			_add_copies(top, moved, 0.0)
+	# A branch under each side clump.
+	for side in [-1.0, 1.0]:
+		var branch := CylinderMesh.new()
+		branch.top_radius = 0.07
+		branch.bottom_radius = 0.14
+		branch.height = 1.4
+		branch.material = _material(Color("2b2440"))
+		var moved: Array[Vector3] = []
+		for spot in spots:
+			moved.append(spot + Vector3(side * 0.45, 0, 0))
+		_add_tilted(branch, moved, 2.4, -side * 0.8)
 
 	var body := StaticBody3D.new()
 	add_child(body)
@@ -123,6 +141,18 @@ func _add_copies(mesh: Mesh, spots: Array[Vector3], lift: float) -> void:
 	copies.instance_count = spots.size()
 	for i in spots.size():
 		copies.set_instance_transform(i, Transform3D(Basis(), spots[i] + Vector3(0, lift, 0)))
+	var instance := MultiMeshInstance3D.new()
+	instance.multimesh = copies
+	add_child(instance)
+
+
+func _add_tilted(mesh: Mesh, spots: Array[Vector3], lift: float, tilt: float) -> void:
+	var copies := MultiMesh.new()
+	copies.transform_format = MultiMesh.TRANSFORM_3D
+	copies.mesh = mesh
+	copies.instance_count = spots.size()
+	for i in spots.size():
+		copies.set_instance_transform(i, Transform3D(Basis(Vector3.BACK, tilt), spots[i] + Vector3(0, lift, 0)))
 	var instance := MultiMeshInstance3D.new()
 	instance.multimesh = copies
 	add_child(instance)
@@ -150,12 +180,6 @@ func _build_city() -> void:
 func _build_landing_site() -> void:
 	_add_glow(Vector3(0, 0.02, -18), Vector3(12, 0.04, 0.3), CYAN)
 	_add_glow(Vector3(0, 0.02, -10), Vector3(12, 0.04, 0.3), CYAN)
-	# DRIFTER-01 (placeholder shape until the spaceship stage).
-	_add_box(Vector3(0, 1.6, -18), Vector3(4, 2, 8), Color("9aa7b5"))
-	_add_box(Vector3(0, 1.4, -18), Vector3(10, 0.4, 3), STEEL)
-	_add_box(Vector3(0, 2.8, -20), Vector3(2, 0.8, 2), Color("2a2f45"))
-	for x in [-1.2, 1.2]:
-		_add_glow(Vector3(x, 1.5, -13.9), Vector3(0.9, 0.9, 0.2), CYAN)
 
 
 func _show_title() -> void:
