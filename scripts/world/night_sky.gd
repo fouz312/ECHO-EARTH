@@ -87,7 +87,7 @@ func _ready() -> void:
 	environment.glow_bloom = 0.08
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("1b2a4a")
-	environment.fog_density = 0.007
+	environment.fog_density = 0.0025
 	environment.fog_sky_affect = 0.0
 	var world := WorldEnvironment.new()
 	world.environment = environment
