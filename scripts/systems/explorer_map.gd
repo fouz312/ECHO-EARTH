@@ -98,7 +98,8 @@ func _draw_map() -> void:
 		_screen.draw_circle(point, 6.0, Color("ffd166"))
 		if _open:
 			_screen.draw_string(font, point + Vector2(10, 8), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("ffd166"))
-	var me := rect.position + (_player_spot() + Vector2.ONE * HALF) * scale_factor
+	var spot_on_map := _player_spot().clamp(Vector2.ONE * -HALF, Vector2.ONE * HALF)
+	var me := rect.position + (spot_on_map + Vector2.ONE * HALF) * scale_factor
 	_screen.draw_circle(me, 7.0, Color.WHITE)
 	_screen.draw_rect(rect, Color("4de8ff"), false, 3.0)
 	var hint := "Tap to close" if DisplayServer.is_touchscreen_available() else "M to open / close"
