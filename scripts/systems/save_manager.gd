@@ -2,6 +2,8 @@ extends Node
 ## Loaded automatically. One save slot, stored as a small text file.
 
 const PATH := "user://save.json"
+# Everything else that belongs to one saved game.
+const EXTRA := ["user://ship.json", "user://map.json", "user://inventory.json", "user://weapons.json"]
 
 
 func has_save() -> bool:
@@ -27,5 +29,6 @@ func load_game() -> Dictionary:
 
 
 func delete_save() -> void:
-	if FileAccess.file_exists(PATH):
-		DirAccess.remove_absolute(PATH)
+	for path: String in [PATH] + EXTRA:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
