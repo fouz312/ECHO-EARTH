@@ -14,6 +14,7 @@ var _rig: CameraRig
 var _model: PlayerModel
 var _touch: TouchControls
 var _start: Vector3
+var _safe: Vector3 # Last solid ground you stood on.
 var _save_timer := 0.0
 
 
@@ -29,6 +30,7 @@ func _ready() -> void:
 	if not data.is_empty():
 		position = Vector3(data.x, data.y, data.z)
 		_rig.rotation.y = data.yaw
+	_safe = position
 
 	if DisplayServer.is_touchscreen_available():
 		var layer := CanvasLayer.new()
@@ -79,9 +81,10 @@ func _physics_process(delta: float) -> void:
 		var facing := atan2(-direction.x, -direction.z)
 		_model.rotation.y = lerp_angle(_model.rotation.y, facing, 12.0 * delta)
 
-	# Fallen off the world: go back to the start.
+	# Fallen off: go back to where you last stood. If that fails too, go home.
 	if position.y < -20.0:
-		position = _start
+		position = _safe
+		_safe = _start
 		velocity = Vector3.ZERO
 
 
@@ -92,7 +95,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func save_now() -> void:
 	_save_timer = 0.0
-	SaveManager.save_game(position, _rig.rotation.y)
+	if process_mode == Node.PROCESS_MODE_DISABLED:
+		return # Flying: the ship does its own saving.
+	if is_on_floor():
+		_safe = position
+	SaveManager.save_game(_safe, _rig.rotation.y)
 
 
 func _notification(what: int) -> void:
