@@ -1,0 +1,27 @@
+name: Unpack models
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Unzip the models into the project
+        run: |
+          ZIP=$(ls echo_earth_models*.zip | head -n 1)
+          unzip -o -q "$ZIP" 'assets/*' 'scripts/*'
+          git rm -q "$ZIP"
+
+      - name: Save them to the repository
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add assets scripts
+          git commit -m "Add ECHO EARTH models"
+          git push
